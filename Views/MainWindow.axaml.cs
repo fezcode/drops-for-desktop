@@ -74,6 +74,9 @@ public partial class MainWindow : Window
 
         // ---- top bar
         AllApps.Click += (_, _) => OpenUrl("https://apps.fezcode.studio/");
+        // The admin page asks for the password again and lives in the browser.
+        Admin.Click += (_, _) => OpenUrl(new Uri(client.Base, "admin").ToString());
+        VersionLine.Text = "Drops for desktop · version " + AppInfo.Version;
 
 
         // ---- sign in
@@ -81,6 +84,7 @@ public partial class MainWindow : Window
 
         // ---- the drop
         Pick.Click += async (_, _) => await PickFiles();
+        Paste.Click += async (_, _) => await PasteFromButton();
         TextToggle.IsCheckedChanged += (_, _) => TextPanel.IsVisible = TextToggle.IsChecked == true;
         PwToggle.IsCheckedChanged += (_, _) => PwForm.IsVisible = PwToggle.IsChecked == true;
         SendText.Click += (_, _) =>
@@ -235,7 +239,8 @@ public partial class MainWindow : Window
             await AddFiles(files);
             return;
         }
-        var text = Clipboard == null ? null : await Clipboard.GetTextAsync();
+        if (await SendClipboardPicture()) return;
+        var text = await ClipboardText();
         if (!string.IsNullOrWhiteSpace(text)) EnqueueText(text);
     }
 
@@ -331,6 +336,8 @@ public partial class MainWindow : Window
         Login.IsVisible = !authed;
         AppSection.IsVisible = authed;
         if (authed) return;
+        Admin.IsVisible = false;
+        SayPaste("");
         listKey = null;
         CountChanged?.Invoke(null);
         UserChanged?.Invoke(null);
@@ -366,6 +373,7 @@ public partial class MainWindow : Window
             LoginErr.Text = "";
             Show(true);
             UserChanged?.Invoke(data.User);
+            Admin.IsVisible = data.Admin;
             ttlText = FmtTtl(data.Ttl);
             SetHint();
             Usage.Text = FmtSize(data.Used) + " of " + FmtSize(data.Max) + " in use";
@@ -826,8 +834,83 @@ public partial class MainWindow : Window
     {
         var paste = e.Key == Key.V && (e.KeyModifiers.HasFlag(KeyModifiers.Control) || e.KeyModifiers.HasFlag(KeyModifiers.Meta));
         if (!paste || !AppSection.IsVisible || FocusManager?.GetFocusedElement() is TextBox) return;
-        if (await ClipboardFiles() is { Count: > 0 } files) await AddFiles(files);
+        if (await ClipboardFiles() is { Count: > 0 } files)
+        {
+            await AddFiles(files);
+            SayPaste("");
+        }
+        else if (await SendClipboardPicture()) SayPaste("");
     }
+
+    /// <summary>
+    /// The Paste button, as on the page: files and pictures are sent; plain text goes into the
+    /// text box so it can be checked before sending.
+    /// </summary>
+    async Task PasteFromButton()
+    {
+        if (await ClipboardFiles() is { Count: > 0 } files)
+        {
+            await AddFiles(files);
+            SayPaste("");
+            return;
+        }
+        if (await SendClipboardPicture())
+        {
+            SayPaste("");
+            return;
+        }
+        var text = await ClipboardText();
+        if (!string.IsNullOrWhiteSpace(text))
+        {
+            TextToggle.IsChecked = true;
+            TextNote.Text = text;
+            TextNote.Focus();
+            TextNote.CaretIndex = text.Length;
+            SayPaste("That was text. It is in the text box below; send it from there.");
+            return;
+        }
+        SayPaste("There is nothing to paste. Copy an image or a file first.");
+    }
+
+    /// <summary>Sends a copied picture (a screenshot, an image out of a browser) under a name with the time.</summary>
+    async Task<bool> SendClipboardPicture()
+    {
+        if (await ClipboardImage.Read(Clipboard) is not { } picture) return false;
+        var bytes = picture.bytes;
+        Enqueue(() => Task.FromResult<Stream>(new MemoryStream(bytes, false)), bytes.Length,
+            "pasted-" + DateTime.Now.ToString("HHmmss", CultureInfo.InvariantCulture) + "." + picture.ext);
+        return true;
+    }
+
+    async Task<string?> ClipboardText()
+    {
+        try
+        {
+            return Clipboard == null ? null : await Clipboard.GetTextAsync();
+        }
+        catch (Exception)
+        {
+            return null;
+        }
+    }
+
+    /// <summary>The line under the zone's buttons. It clears itself after six seconds.</summary>
+    void SayPaste(string text)
+    {
+        pasteTimer?.Stop();
+        PasteMsg.Text = text;
+        PasteMsg.IsVisible = text.Length > 0;
+        if (text.Length == 0) return;
+        pasteTimer = new DispatcherTimer { Interval = TimeSpan.FromSeconds(6) };
+        pasteTimer.Tick += (_, _) =>
+        {
+            pasteTimer?.Stop();
+            PasteMsg.IsVisible = false;
+        };
+        pasteTimer.Start();
+    }
+
+    DispatcherTimer? pasteTimer;
 
     async Task<List<IStorageItem>?> ClipboardFiles()
     {

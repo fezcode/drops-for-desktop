@@ -86,6 +86,11 @@
       <Setter Property="Background" Value="{StaticResource WashBrush}" />
       <Setter Property="Foreground" Value="{StaticResource InkBrush}" />
     </Style>
+    <!-- .fz-btn.is-light: the white button on a colour field -->
+    <Style Selector="Button.btn.light">
+      <Setter Property="Background" Value="White" />
+      <Setter Property="Foreground" Value="{StaticResource InkBrush}" />
+    </Style>
     <Style Selector="Button.btn.small">
       <Setter Property="FontSize" Value="14" />
       <Setter Property="Padding" Value="15,7.5" />

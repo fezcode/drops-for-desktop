@@ -55,6 +55,8 @@
           </StackPanel>
           <StackPanel Grid.Column="2" Orientation="Horizontal" Spacing="8" VerticalAlignment="Center">
             <Button x:Name="AllApps" Classes="chip" Content="All apps" />
+            <Button x:Name="Admin" Classes="chip" Content="Admin" IsVisible="False"
+                    ToolTip.Tip="Opens the admin page in your browser" />
           </StackPanel>
         </Grid>
 
@@ -97,7 +99,15 @@
                 <TextBlock x:Name="ZoneHint" FontSize="15.5" LineHeight="24" MaxWidth="346"
                            Foreground="{StaticResource SageTextBrush}"
                            TextAlignment="Center" TextWrapping="Wrap" HorizontalAlignment="Center" Margin="0,0,0,8" />
-                <Button x:Name="Pick" Classes="btn" Content="Choose files" HorizontalAlignment="Center" />
+                <!-- .zone-actions -->
+                <WrapPanel HorizontalAlignment="Center">
+                  <Button x:Name="Pick" Classes="btn" Content="Choose files" Margin="5" />
+                  <Button x:Name="Paste" Classes="btn light" Content="Paste" Margin="5" />
+                </WrapPanel>
+                <!-- .zone-msg -->
+                <TextBlock x:Name="PasteMsg" IsVisible="False" FontSize="14.5" FontWeight="Medium" LineHeight="22"
+                           MaxWidth="330" Foreground="#3a5a49"
+                           TextAlignment="Center" TextWrapping="Wrap" HorizontalAlignment="Center" />
               </StackPanel>
             </Panel>
           </Border>
@@ -157,6 +167,10 @@
             </StackPanel>
           </Border>
         </StackPanel>
+
+        <!-- .fz-foot.app-version -->
+        <TextBlock x:Name="VersionLine" FontSize="12.5" Foreground="{StaticResource SoftBrush}"
+                   TextAlignment="Center" Margin="0,28,0,0" />
 
       </StackPanel>
     </Border>

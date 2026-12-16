@@ -38,6 +38,7 @@ the Fezcode Studio "Daylight" kit, and it talks to the Drops server through its 
 | | |
 |---|---|
 | **Put files in** | Drag them onto the window, paste them, or choose them. They are sent one at a time, so progress stays honest on a slow link. |
+| **Paste a picture** | A screenshot or an image you copied is sent as a picture, with **Paste** or Ctrl+V. Copied text goes into the text box, so you can check it first. |
 | **Send text** | A link, a note, a code. It arrives as a small text file you can copy with one click. |
 | **Take files out** | Save a file anywhere, view pictures and video in your own viewer, copy text, or remove what you no longer need. |
 | **Download all** | Everything in the drop at once, saved as one zip. |
@@ -45,7 +46,8 @@ the Fezcode Studio "Daylight" kit, and it talks to the Drops server through its 
 | **Live in the tray** | Closing the window keeps Drops running. The tray icon tells you how many files are in the drop. |
 | **Stay signed in** | The session is kept between runs, until you sign out from the tray. |
 
-Accounts are by invitation. There is no sign-up.
+Accounts are by invitation. There is no sign-up. An admin sees an **Admin** button, which opens the
+server's admin page in the browser.
 
 ### The tray menu
 
@@ -53,7 +55,7 @@ Accounts are by invitation. There is no sign-up.
 |---|---|
 | Show Drops | Brings the window forward. Clicking the tray icon does the same. |
 | Send files… | Opens the file picker and sends what you choose. |
-| Send clipboard | Sends the files on the clipboard, or its text if there are no files. |
+| Send clipboard | Sends the files on the clipboard, or a copied picture, or its text if there is neither. |
 | Sign out | Ends the session on this device and forgets it. |
 | Quit | Stops Drops. |
 
